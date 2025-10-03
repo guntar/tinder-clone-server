@@ -1,0 +1,701 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Tinder API",
+        "description": "API documentation for Tinder clone",
+        "contact": {
+            "name": "Guntar Pardede"
+        },
+        "version": "1.0.0"
+    },
+    "paths": {
+        "/api/v1/feed": {
+            "get": {
+                "tags": [
+                    "Feed"
+                ],
+                "summary": "Return all users for matcher options",
+                "description": "Returns a paginated list of users excluding those already liked by the guest.",
+                "operationId": "feedIndex",
+                "parameters": [
+                    {
+                        "name": "guest",
+                        "in": "query",
+                        "description": "Guest token of the current user",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "description": "Number of users to return",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 10
+                        }
+                    },
+                    {
+                        "name": "last_seen_id",
+                        "in": "query",
+                        "description": "Last seen user ID for pagination",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 0
+                        }
+                    },
+                    {
+                        "name": "latitude",
+                        "in": "query",
+                        "description": "Latitude of the guest's location",
+                        "required": true,
+                        "schema": {
+                            "type": "number",
+                            "format": "float",
+                            "default": 10
+                        }
+                    },
+                    {
+                        "name": "longitude",
+                        "in": "query",
+                        "description": "Longitude of the guest's location",
+                        "required": true,
+                        "schema": {
+                            "type": "number",
+                            "format": "float",
+                            "default": 12
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Other users returned successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "users": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "birth_date": {
+                                                        "type": "string",
+                                                        "format": "date",
+                                                        "nullable": true
+                                                    },
+                                                    "gender": {
+                                                        "type": "string",
+                                                        "nullable": true
+                                                    },
+                                                    "guest_token": {
+                                                        "type": "string"
+                                                    },
+                                                    "distance_km": {
+                                                        "type": "number",
+                                                        "format": "float"
+                                                    },
+                                                    "location_name": {
+                                                        "type": "string"
+                                                    },
+                                                    "pictures": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "url": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "type": "object"
+                                                        }
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        },
+                                        "last_seen_id": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Failed to get Other users",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/notify-high-likes": {
+            "get": {
+                "tags": [
+                    "Mailer"
+                ],
+                "summary": "Trigger high likes notification manually",
+                "description": "Trigger NotifyHighLikes command manually",
+                "operationId": "e8f4b21f726858ea09faeaca4151efe2",
+                "responses": {
+                    "200": {
+                        "description": "Command executed successfully"
+                    },
+                    "500": {
+                        "description": "Failed to execute command"
+                    }
+                }
+            }
+        },
+        "/api/v1/matcher/like": {
+            "post": {
+                "tags": [
+                    "Matcher"
+                ],
+                "summary": "Like action",
+                "description": "Record a like action from a guest user to another user",
+                "operationId": "likeUser",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "liker": {
+                                        "description": "Guest token of the liker",
+                                        "type": "string"
+                                    },
+                                    "liked": {
+                                        "description": "ID of the liked user",
+                                        "type": "integer",
+                                        "default": 2
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Like recorded successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Failed to like",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/matcher/pass": {
+            "post": {
+                "tags": [
+                    "Matcher"
+                ],
+                "summary": "Pass action",
+                "description": "Record a pass action from a guest user to another user",
+                "operationId": "passUser",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "liker": {
+                                        "description": "Guest token of the liker",
+                                        "type": "string"
+                                    },
+                                    "liked": {
+                                        "description": "ID of the user to pass",
+                                        "type": "integer",
+                                        "default": 1
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Pass recorded successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Failed to pass",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/matcher/liked": {
+            "get": {
+                "tags": [
+                    "Matcher"
+                ],
+                "summary": "Return all liked tinder users by session",
+                "description": "Returns a paginated list of users liked by the guest",
+                "operationId": "getLikedUsers",
+                "parameters": [
+                    {
+                        "name": "guest",
+                        "in": "query",
+                        "description": "Guest token of the current user",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "description": "Number of users to return",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 10
+                        }
+                    },
+                    {
+                        "name": "last_seen_id",
+                        "in": "query",
+                        "description": "Last seen user ID for pagination",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 0
+                        }
+                    },
+                    {
+                        "name": "latitude",
+                        "in": "query",
+                        "description": "Latitude of the guest's location (optional)",
+                        "required": false,
+                        "schema": {
+                            "type": "number",
+                            "format": "float",
+                            "default": 10
+                        }
+                    },
+                    {
+                        "name": "longitude",
+                        "in": "query",
+                        "description": "Longitude of the guest's location (optional)",
+                        "required": false,
+                        "schema": {
+                            "type": "number",
+                            "format": "float",
+                            "default": 12
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Liked users returned successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "users": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "birth_date": {
+                                                        "type": "string",
+                                                        "format": "date",
+                                                        "nullable": true
+                                                    },
+                                                    "gender": {
+                                                        "type": "string",
+                                                        "nullable": true
+                                                    },
+                                                    "guest_token": {
+                                                        "type": "string"
+                                                    },
+                                                    "distance_km": {
+                                                        "type": "number",
+                                                        "format": "float",
+                                                        "nullable": true
+                                                    },
+                                                    "locations": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "properties": {
+                                                                "name": {
+                                                                    "type": "string"
+                                                                },
+                                                                "distance_km": {
+                                                                    "type": "number",
+                                                                    "format": "float",
+                                                                    "nullable": true
+                                                                }
+                                                            },
+                                                            "type": "object"
+                                                        }
+                                                    },
+                                                    "pictures": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "url": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "type": "object"
+                                                        }
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        },
+                                        "last_seen_id": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Failed to get liked users",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth": {
+            "post": {
+                "tags": [
+                    "User"
+                ],
+                "summary": "Init guest device token",
+                "operationId": "0317923377d0ab09744c98753d17fd54",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "latitude",
+                                    "longitude"
+                                ],
+                                "properties": {
+                                    "latitude": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": 37.7749
+                                    },
+                                    "longitude": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": 22.4194
+                                    },
+                                    "location_name": {
+                                        "type": "string",
+                                        "example": "Home"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Guest session stored successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 12
+                                        },
+                                        "name": {
+                                            "type": "string",
+                                            "example": "Guest123456"
+                                        },
+                                        "birth_date": {
+                                            "type": "string",
+                                            "example": null
+                                        },
+                                        "gender": {
+                                            "type": "string",
+                                            "example": null
+                                        },
+                                        "guest_token": {
+                                            "type": "string",
+                                            "example": "uuid-token"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/profile/{guest}": {
+            "get": {
+                "tags": [
+                    "User"
+                ],
+                "summary": "Get user data by guest token",
+                "operationId": "c3b3dc6fbdcdd25ffe268bf3fc769b6e",
+                "parameters": [
+                    {
+                        "name": "guest",
+                        "in": "path",
+                        "description": "Guest token",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "uuid-token"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "User data returned successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 12
+                                        },
+                                        "name": {
+                                            "type": "string",
+                                            "example": "Guest123456"
+                                        },
+                                        "birth_date": {
+                                            "type": "string",
+                                            "example": null
+                                        },
+                                        "gender": {
+                                            "type": "string",
+                                            "example": null
+                                        },
+                                        "guest_token": {
+                                            "type": "string",
+                                            "example": "uuid-token"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/update-location/{guest}": {
+            "put": {
+                "tags": [
+                    "User"
+                ],
+                "summary": "Update user location",
+                "operationId": "aa300023d1043da81724fb433309fec5",
+                "parameters": [
+                    {
+                        "name": "guest",
+                        "in": "path",
+                        "description": "Guest token",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "uuid-token"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "latitude",
+                                    "longitude"
+                                ],
+                                "properties": {
+                                    "latitude": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": 37.7749
+                                    },
+                                    "longitude": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": 22.4194
+                                    },
+                                    "location_name": {
+                                        "type": "string",
+                                        "example": "Home"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "User data updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 12
+                                        },
+                                        "name": {
+                                            "type": "string",
+                                            "example": "Guest123456"
+                                        },
+                                        "birth_date": {
+                                            "type": "string",
+                                            "example": null
+                                        },
+                                        "gender": {
+                                            "type": "string",
+                                            "example": null
+                                        },
+                                        "guest_token": {
+                                            "type": "string",
+                                            "example": "uuid-token"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "User",
+            "description": "Endpoints to get guest token"
+        },
+        {
+            "name": "Feed",
+            "description": "Feed"
+        },
+        {
+            "name": "Mailer",
+            "description": "Mailer"
+        },
+        {
+            "name": "Matcher",
+            "description": "Matcher"
+        }
+    ],
+    "components": {
+        "securitySchemes": {
+            "api_key": {
+                "type": "apiKey",
+                "description": "Da8M0LA7lKXvx+eJBNz1RuYIP6/JFCNNPePJP/JTzI-K7XreO0Mb57u1gyZ4nVXhsrzc77VlYGJGemQuQKQf0A+?",
+                "name": "X-Secret-key",
+                "in": "header"
+            }
+        }
+    },
+    "security": [
+        {
+            "api_key": []
+        }
+    ]
+}

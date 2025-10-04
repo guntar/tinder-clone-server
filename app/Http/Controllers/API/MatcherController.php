@@ -94,16 +94,16 @@ class MatcherController extends APIController
     {
         try {
             $liker = User::where('guest_token', $request->input('liker'))->firstOrFail();
+            $likedId = $request->input('liked');
 
-            Like::create([
-                'liker_id' => $liker->id,
-                'liked_id' => $request->input('liked'),
-                'status' => ActionType::PASS,
-            ]);
+            // Remove all match record for handle unmatch if exist
+            Like::where('liker_id', $liker->id)
+                ->where('liked_id', $likedId)
+                ->delete();
 
-            return $this->successResponse([], 'Pass recorded successfully', Response::HTTP_OK);
+            return $this->successResponse([], 'Unmatch successful', Response::HTTP_OK);
         } catch (Exception $e) {
-            return $this->errorResponse(['error' => $e->getMessage()], 'Failed to pass', Response::HTTP_INTERNAL_SERVER_ERROR);
+            return $this->errorResponse(['error' => $e->getMessage()], 'Failed to unmatch', Response::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -213,6 +213,7 @@ class MatcherController extends APIController
                 )
                 ->with('pictures')
                 ->whereIn('users.id', $likedIds)
+                ->where('users.email', '!=', null)
                 ->when($lastSeenId > 0, fn($q) => $q->where('users.id', '>', $lastSeenId))
                 ->orderBy('users.id', 'asc')
                 ->limit($limit);

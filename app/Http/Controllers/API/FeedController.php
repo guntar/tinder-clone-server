@@ -104,15 +104,17 @@ class FeedController extends APIController
             $query = User::select('users.*')
                 ->join('user_locations', 'users.id', '=', 'user_locations.user_id')
                 ->selectRaw("
-                users.*,
-                user_locations.name as location_name,
-                ST_Distance_Sphere(user_locations.location, POINT(?, ?)) / 1000 as distance_km
-            ", [$lng, $lat])
+            users.*,
+            user_locations.name as location_name,
+            ST_Distance_Sphere(user_locations.location, POINT(?, ?)) / 1000 as distance_km
+        ", [$lng, $lat])
                 ->with('pictures')
                 ->where('users.id', '!=', $currentUser->id)
+                ->whereNotNull('users.email')
                 ->whereNotIn('users.id', $likedIds)
                 ->when($lastSeenId > 0, fn($q) => $q->where('users.id', '>', $lastSeenId))
                 ->orderBy('distance_km', 'asc')
+                ->orderBy('users.id', 'asc')
                 ->limit($limit);
 
             $users = $query->get();
